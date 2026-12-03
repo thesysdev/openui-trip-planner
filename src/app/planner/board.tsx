@@ -649,7 +649,7 @@ export default function ItineraryBoard({
         setAsking(false);
       }
     },
-    [place, dates, context, items],
+    [itinerary?.trip, place, dates, context, items],
   );
   const route = (prompt: string) => (reshapes(prompt) ? ask(prompt) : explore(prompt));
 
