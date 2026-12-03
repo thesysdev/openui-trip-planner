@@ -3,6 +3,7 @@ import type {
   ChatCompletionMessageParam,
   ChatCompletionMessageFunctionToolCall as ToolCall,
 } from "openai/resources/chat/completions";
+import { tripKey } from "../../../lib/itinerary";
 import { executeSearchStays, searchStaysTool, today } from "../../../lib/tools/search-stays";
 
 // The journal's agent loop, shared by the entry and the detail sheet. It streams the program as
@@ -59,6 +60,20 @@ export const staysRules = (date: string, when: string) => [
   "The tool's result gives each hotel an id (hotel1, hotel2…). Place a hotel as Hotel(\"hotel1\"), for example Stays(\"Where to sleep\", [Hotel(\"hotel1\"), Hotel(\"hotel4\"), Hotel(\"hotel2\")]). The app fills in its name, photo, price and booking link from trivago, so never write those, and never invent hotels. If the search fails or finds nothing, leave hotels out.",
 ];
 
+/**
+ * OpenUI Gateway for this request. A request for a trip (`?trip=<id>`) sends the trip's ID as the
+ * Gateway session ID, so everything asked about one trip (Explore, Chat, the board, the sheets)
+ * shows as one session in the console.
+ */
+export function gatewayFor(request: Request, apiKey: string) {
+  const trip = tripKey(new URL(request.url).searchParams.get("trip"));
+  return new OpenAI({
+    apiKey,
+    baseURL: "https://api.thesys.dev/v1/embed",
+    ...(trip ? { defaultHeaders: { "x-thesys-session-id": trip } } : {}),
+  });
+}
+
 export function streamAgent({
   request,
   system,
@@ -72,7 +87,7 @@ export function streamAgent({
 }) {
   const apiKey = process.env.THESYS_API_KEY;
   if (!apiKey) return Response.json({ error: "Set THESYS_API_KEY in .env.local." }, { status: 500 });
-  const gateway = new OpenAI({ apiKey, baseURL: "https://api.thesys.dev/v1/embed" });
+  const gateway = gatewayFor(request, apiKey);
   const signal = request.signal;
   const encoder = new TextEncoder();
   const convo: ChatCompletionMessageParam[] = [{ role: "system", content: system }, ...messages];

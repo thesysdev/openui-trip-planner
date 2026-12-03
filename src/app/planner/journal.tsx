@@ -21,7 +21,7 @@ import { readTraveller, travellerLine } from "./money";
 import { DetailSheet } from "./sheet";
 import { bookingOf, followUps, Reply } from "./steps";
 import "./journal.css";
-import { BASE_PATH, withBase } from "../../lib/base-path";
+import { BASE_PATH, withBase, withTrip } from "../../lib/base-path";
 
 // A journal you read sideways, left to right: your message on its own page, the entry's
 // spreads (photos, big type, pen notes) to its right, then a whole-page prompt for the next
@@ -349,7 +349,7 @@ export default function HorizontalJournal() {
     setFailed(null);
     setPending({ prompt, code });
     try {
-      const response = await fetch(withBase("/api/planner"), {
+      const response = await fetch(withTrip("/api/planner", id), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt, history, chat: chatAsks, traveller: travellerLine(readTraveller()) }),
