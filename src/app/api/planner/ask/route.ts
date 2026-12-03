@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import { gatewayFor } from "../agent";
 import { hasAllowedOrigin } from "../../../../lib/same-origin";
 
 // The Explore agent, asked from the Itinerary board: a short answer plus the places it suggests,
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   if (!prompt?.trim()) return Response.json({ error: "Ask something." }, { status: 400 });
   const apiKey = process.env.THESYS_API_KEY;
   if (!apiKey) return Response.json({ error: "Set THESYS_API_KEY in .env.local." }, { status: 500 });
-  const gateway = new OpenAI({ apiKey, baseURL: "https://api.thesys.dev/v1/embed" });
+  const gateway = gatewayFor(request, apiKey);
   const brief = [
     traveller?.slice(0, 300),
     place ? `The trip: ${place}${dates ? `, ${dates}` : ""}.` : "",

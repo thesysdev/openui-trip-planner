@@ -5,3 +5,7 @@
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/+$/, "") ?? "";
 
 export const withBase = (path: string) => `${BASE_PATH}${path}`;
+
+/** `path` under the base path, for the trip with this ID: its model calls then show as one session in the console. */
+export const withTrip = (path: string, trip?: string | null) =>
+  withBase(trip ? `${path}?trip=${encodeURIComponent(trip)}` : path);

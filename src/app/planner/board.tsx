@@ -25,7 +25,7 @@ import { SheetOpener } from "./library";
 import { Price, readTraveller, travellerLine } from "./money";
 import { type Bounds, Camera } from "./board-camera";
 import "./board.css";
-import { withBase } from "../../lib/base-path";
+import { withBase, withTrip } from "../../lib/base-path";
 
 // The Itinerary tab: a canvas of our own (pan and zoom from board-camera.ts) where the saved
 // places become a plan. Items are grouped by their day, each day a masonry of print cards under a
@@ -619,7 +619,7 @@ export default function ItineraryBoard({
       setAnswer({ question: prompt });
       setAsking(true);
       try {
-        const response = await fetch(withBase("/api/planner/ask"), {
+        const response = await fetch(withTrip("/api/planner/ask", itinerary?.trip), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ prompt, place, dates, context, saved: items.map((i) => i.name), traveller: travellerLine(readTraveller()) }),
@@ -649,7 +649,7 @@ export default function ItineraryBoard({
         setAsking(false);
       }
     },
-    [place, dates, context, items],
+    [itinerary?.trip, place, dates, context, items],
   );
   const route = (prompt: string) => (reshapes(prompt) ? ask(prompt) : explore(prompt));
 

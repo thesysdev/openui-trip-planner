@@ -5,13 +5,13 @@ import { X } from "lucide-react";
 import { createContext, Fragment, type KeyboardEvent as ReactKeyboardEvent, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { each, type HotelData, HotelsContext, Pen, readReply, useHotels, usePhoto } from "./library";
 import { buildSheetLibrary } from "./sheet-schema";
-import { SaveButton, SaveHeart } from "./itinerary";
+import { SaveButton, SaveHeart, useItinerary } from "./itinerary";
 import { HotelSheet, type HotelOpened } from "./hotel-sheet";
 import { Breeze } from "./breeze";
 import { SheetMiniMap } from "./map";
 import { Price } from "./money";
 import "./sheet.css";
-import { withBase } from "../../lib/base-path";
+import { withBase, withTrip } from "../../lib/base-path";
 
 // The detail sheet: a photo's click opens it in the middle of the screen, and OpenUI writes it
 // from /api/planner/sheet, laid out like an Airbnb listing. Sheets are kept per
@@ -236,6 +236,7 @@ function SheetPanel({ open, context, onClose, onOpen }: { open: Opened; context:
   const [code, setCode] = useState(() => written.get(open.subject) ?? "");
   const [streaming, setStreaming] = useState(!written.has(open.subject));
   const panel = useRef<HTMLDivElement>(null);
+  const trip = useItinerary()?.trip;
 
   useEffect(() => {
     panel.current?.focus();
@@ -248,7 +249,7 @@ function SheetPanel({ open, context, onClose, onOpen }: { open: Opened; context:
     (async () => {
       let text = "";
       try {
-        const response = await fetch(withBase("/api/planner/sheet"), {
+        const response = await fetch(withTrip("/api/planner/sheet", trip), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...open, context }),
@@ -270,7 +271,7 @@ function SheetPanel({ open, context, onClose, onOpen }: { open: Opened; context:
       setStreaming(false);
     })();
     return () => controller.abort();
-  }, [open, context]);
+  }, [open, context, trip]);
 
   // Until the Sheet's root line is whole (the agent may search trivago first, and a Sheet with
   // missing props renders nothing), the waiting sheet holds its shape so the panel never blanks.

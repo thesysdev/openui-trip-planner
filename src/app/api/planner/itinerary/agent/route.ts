@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import { gatewayFor } from "../../agent";
 import { doodleNames, doodlePlaces } from "../../../../planner/doodle-names";
 import { type ItineraryItem, tripKey } from "../../../../../lib/itinerary";
 import { hasAllowedOrigin } from "../../../../../lib/same-origin";
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     note,
     about: description?.slice(0, 160),
   }));
-  const gateway = new OpenAI({ apiKey, baseURL: "https://api.thesys.dev/v1/embed" });
+  const gateway = gatewayFor(request, apiKey);
   // The model reasons before it answers, and a tight token cap could leave the answer empty, which
   // reached the board as "Unexpected end of JSON input". It gets room now, and one more try when
   // the answer comes back empty or cut short.
